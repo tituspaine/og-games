@@ -1,0 +1,31 @@
+name: Platform contribution check
+on:
+  pull_request_target:
+    branches: [main]
+    types: [opened, synchronize, reopened, edited, ready_for_review]
+permissions:
+  contents: read
+  pull-requests: write
+concurrency:
+  group: check-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Read trusted rules and credits from the default branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          mkdir studio
+          for path in check-platform.mjs studio/eligibility.js studio/credits.json community.json
+          do
+            gh api "repos/tituspaine/og-games/contents/$path?ref=$GITHUB_SHA" --header 'Accept: application/vnd.github.raw+json' > "$path"
+          done
+      - name: Check the pull request author and merged game improvements
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: node --experimental-default-type=module check-platform.mjs "$PR_NUMBER" --enforce
