@@ -37,3 +37,41 @@ test('five separate arcade games count independently and the base branch must ma
  assert.equal(await assess(pr,edit,ledger,list,1,proof),'qualified');
  assert.equal(await assess(pr,edit,ledger,list,1,repo=>proof(repo,1)),'ineligible');
 });
+
+import {review} from './check-platform.mjs';
+function mockApi(paths,author=82,change=false){
+ const events=[];
+ const api=async(path,method='GET',body)=>{
+  if(method!=='GET'){events.push([path,method,body]);return {}}
+  if(path.includes('/files?')){
+   const page=Number(path.split('page=').at(-1));
+   return paths.slice((page-1)*100,page*100).map(filename=>({filename}));
+  }
+  return {user:{id:author},state:'open',head:{sha:change?String(Math.random()):'head'},changed_files:paths.length,
+    base:{sha:'base',ref:'main',repo:{owner:{id:1},full_name:'tituspaine/og-games'}}};
+ };
+ return {api,events};
+}
+test('uncredited platform author is closed only during enforcement',async()=>{
+ const {api,events}=mockApi(['studio/studio.js'],-9);
+ assert.equal(await review(api,14),'ineligible');
+ assert.deepEqual(events,[]);
+ assert.equal(await review(api,14,true),'ineligible');
+ assert.deepEqual(events,[['/repos/tituspaine/og-games/pulls/14','PATCH',{state:'closed'}]]);
+});
+test('game submissions stay open and reserved files are identified on later pages',async()=>{
+ const game=mockApi(['community.json']);
+ assert.equal(await review(game.api,13,true),'games');
+ assert.deepEqual(game.events,[]);
+ const mixed=mockApi([...Array(100).fill('star-skipper/icon.svg'),'studio/credits.json']);
+ assert.equal(await review(mixed.api,12,true),'reserved');
+ assert.equal(mixed.events.length,1);
+});
+test('a changed head cancels the write, and the maintainer can release',async()=>{
+ const race=mockApi(['worker.mjs'],82,true);
+ await assert.rejects(review(race.api,11,true),/Review changed/);
+ assert.deepEqual(race.events,[]);
+ const owner=mockApi(['worker.mjs'],1);
+ assert.equal(await review(owner.api,12,true),'owner');
+ assert.deepEqual(owner.events,[]);
+});
