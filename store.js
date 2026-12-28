@@ -295,15 +295,14 @@ function platform(){
 
 function community(){
  show(title('Community','Build together','Suggest a level, test a release or fix a bug. To contribute code, fork the game and send a pull request to its original project.')+
+ row('https://www.reddit.com/r/O_DEV/','people','OG Games on Reddit','r/O_DEV · Share an idea, find playtesters or meet other creators.')+
  row('#collection/community','people','OG Community','Explore games by independent creators.')+
  row('#submit','plus','Submit a game','Free, playable browser games with public source.')+
  row('#platform','fork','Build the platform','Check your game credits and explore the code.')+
  row('#creator','code','Creator tools','Edit locally or connect your developer accounts.')+
  row(repo+'/blob/main/CONTRIBUTING.md','github','Contributor guide','How reviews, publishing and credits work.')+
- games.map(g=>row(g.source,standalone(g)&&!arcadeBranch(g)?'code':'github',esc(g.title),esc(g.creator))).join('')+
- (reddit?row(reddit,'people','OG Games on Reddit','r/OrendrixGames'):''));
+ games.map(g=>row(g.source,standalone(g)&&!arcadeBranch(g)?'code':'github',esc(g.title),esc(g.creator))).join(''));
 }
-let reddit='';
 $('#donate').onclick=()=>{location.hash='donate'};
 function donate(){
  show(title('Optional tip','Support OG Games','Enjoyed a game? Leave a one-time tip for the free games provided by Orendrix Group LLC. Pick your amount on Stripe.')+
