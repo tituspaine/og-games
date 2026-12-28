@@ -24,11 +24,12 @@ jobs:
         run: |
           set -eu
           mkdir studio
+          echo '{"type":"module"}' > package.json
           for path in check-platform.mjs studio/eligibility.js studio/credits.json community.json test-eligibility.mjs
           do
             gh api "repos/tituspaine/og-games/contents/$path?ref=$GITHUB_SHA" --header 'Accept: application/vnd.github.raw+json' > "$path"
           done
-          node --experimental-default-type=module --test test-eligibility.mjs
+          node --test test-eligibility.mjs
   review:
     if: github.event_name == 'pull_request_target'
     permissions:
@@ -43,6 +44,7 @@ jobs:
         run: |
           set -eu
           mkdir studio
+          echo '{"type":"module"}' > package.json
           for path in check-platform.mjs studio/eligibility.js studio/credits.json community.json
           do
             gh api "repos/tituspaine/og-games/contents/$path?ref=$GITHUB_SHA" --header 'Accept: application/vnd.github.raw+json' > "$path"
@@ -51,4 +53,4 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
-        run: node --experimental-default-type=module check-platform.mjs "$PR_NUMBER" --enforce
+        run: node check-platform.mjs "$PR_NUMBER" --enforce
