@@ -8,8 +8,8 @@ const external=' target="_blank" rel="noopener noreferrer"';
 const builtins=[
  {id:'biker-lite',title:'Biker Lite',genre:'Racing',players:'Multiplayer',art:'biker',tile:'ride',desc:'Cut off rivals with your light trail. Race solo or battle friends in a neon arena.',play:'https://bikerlite.com/',source:'https://github.com/tituspaine/LiteBike',credits:'https://bikerlite.com/licenses.txt',collaborators:'Three.js, Space Grotesk and Oxanium',controls:'Turn your phone sideways. Hold the steering side to boost through a turn. On a keyboard, steer with A and D, brake with S and boost with Shift.',tags:'arena bikes racing relay team bots action solo arcade space war'},
  {id:'cow-mobile',title:'COW Mobile',genre:'Shooter',players:'Multiplayer',art:'cow',desc:'Capture the waterfront sector by sector. Join a team or practice against bots. Ages 18+.',play:'https://cow-mobile.tituspainework.workers.dev/',source:'https://github.com/tituspaine/COW',credits:'https://github.com/tituspaine/COW/blob/main/third-party/ASSETS.md',collaborators:'Poly Haven artists Amal Kumar, Benny Weimer, GurJas Studios and Charlotte Baglioni. Three.js and Barlow Condensed',controls:'Use landscape mode in a WebGL 2 browser. Pick a callsign and choose a match. Offline practice is available after the first download.',mature:true,tags:'fps tactical action team bots solo practice offline alpha'},
- {id:'star-skipper',title:'Star Skipper',genre:'Arcade',players:'Single player',art:'star',desc:'Slip between asteroids and scoop up stars. Fly close to the rocks for a score bonus.',play:'/star-skipper/',source:base+'/star-skipper',creator:'OG Games',credits:base+'/LICENSE',controls:'Drag left or right to steer. On desktop, use the arrow keys or A and D. Press P to pause and Space to restart.',tags:'space pixel remix endless survival retro solo starter'}].map(g=>({creator:'Titus Paine',license:'Apache-2.0',collection:'originals',...g,hero:'/assets/'+g.art+'.webp',image:'/assets/'+(g.tile||g.art)+'.webp'}));
-const freshGames=new Set(["lunar-cradle", "windlass", "parcel-parade", "mossbound", "lantern-fox", "arc-court", "wordloom", "ember-court", "rail-sentinel", "moss-links", "firefly-waltz", "night-wires", "saltwing", "icehouse", "coral-market", "reef-relief", "copper-current", "brass-lanes", "steamstead", "moonwell", "bastion-bell", "cutback", "paw-academy", "dusk-crossing", "sable-sprint", "spin-club", "moonlift", "northern-glass", "frost-ferry", "sand-volley", "second-glance", "tin-scout", "moth-circuit", "kite-drift", "starlit-scribe", "patchwork-port", "rookery-run", "highwater", "frost-mixer", "candlewatch", "meteor-loom", "haulpin", "greenhouse-seven", "slipvault", "cave-courier", "summit-grip", "midnight-audit", "atlas-bloom", "mirror-armada", "brassbound", "marsh-marshal"]);
+ {id:'star-skipper',title:'Star Skipper',genre:'Arcade',players:'Single player',art:'star',desc:'Fly eight missions or take the endless route. Rescue drifting pods, thread laser gates and face the missile carrier.',play:'/star-skipper/',source:'https://github.com/tituspaine/og-arcade/tree/game-star-skipper',creator:'OG Games',credits:base+'/LICENSE',controls:'Choose Missions or Play for endless flight. Drag left or right to steer. On desktop, use the arrow keys or A and D. Press P to pause and Space to restart.',tags:'space pixel remix endless survival retro solo starter'}].map(g=>({creator:'Titus Paine',license:'Apache-2.0',collection:'originals',...g,hero:'/assets/'+g.art+'.webp',image:'/assets/'+(g.tile||g.art)+'.webp'}));
+const freshGames=new Set(["lunar-cradle", "windlass", "parcel-parade", "mossbound", "lantern-fox", "arc-court", "wordloom", "ember-court", "rail-sentinel", "moss-links", "firefly-waltz", "night-wires", "saltwing", "icehouse", "coral-market", "reef-relief", "copper-current", "brass-lanes", "steamstead", "moonwell", "bastion-bell", "cutback", "paw-academy", "dusk-crossing", "sable-sprint", "spin-club", "moonlift", "northern-glass", "frost-ferry", "sand-volley", "second-glance", "tin-scout", "moth-circuit", "kite-drift", "starlit-scribe", "patchwork-port", "rookery-run", "highwater", "frost-mixer", "candlewatch", "meteor-loom", "haulpin", "greenhouse-seven", "slipvault", "cave-courier", "summit-grip", "midnight-audit", "atlas-bloom", "mirror-armada", "crease", "letter-lagoon", "brassbound", "marsh-marshal", "switchpin", "signal-grove", "rope-isles", "rift-anchor", "tide-rod", "midway-mogul", "turntable-town", "obsidian-oath", "shuttle-rise", "orbit-nursery", "firefly-abbey", "northstar-dispatch", "granite-bay", "butterfly-bureau", "polar-relay", "sporefall", "runway-nine", "candle-courier", "featherweight", "vault-rat", "disc-trail", "lost-caption", "pebble-rite", "ember-bucket", "whirltrack", "bento-bench", "kiln-creek", "night-orchard", "vaultline", "penny-arcade", "wind-cipher", "solar-harpoon", "reedwater", "mask-parade", "borderlight", "sandglass-steps", "rivet-yard", "foam-foundry", "sumstream", "beacon-warden", "breakpoint-billiards", "sky-ranch", "foxglove-keep", "skyhook-express", "trailblazer", "rhyme-relay", "opal-vault", "nova-swarm", "aerial-silk", "last-broadcast", "bannerfall"]);
 const featured=[...builtins];
 let recent=[];
 try{recent=JSON.parse(readRecent()).filter(x=>typeof x==='string').slice(0,6)}catch{}
@@ -64,7 +64,7 @@ function feature(i){
  $('#ribbon').innerHTML='<i></i>'+(freshGames.has(g.id)?'New release':g.mature?'Featured game · 18+':'Featured game');
  $('#feature').dataset.slide=slide;$('#featureArt').src=g.hero;
  $('#headline').innerHTML=g.id==='freefall'?'Free<span>fall</span>':slide?esc(g.title.split(' ')[0])+' <span>'+esc(g.title.split(' ')[1]||'')+'</span>':'<img src="/assets/biker.svg" alt="Biker Lite">';
- $('#hook').textContent=g.id==='twin-tides'?'One swipe moves two fish. Bring them home together across 48 reefs.':g.id==='freefall'?'Carry medicine across a rain-soaked skyline. Three clinics are waiting.':g.desc;$('#launch').href=g.play;$('#source').href=g.source;
+ $('#hook').textContent=g.id==='twin-tides'?'One swipe moves two fish. Bring them home together across 48 reefs.':g.id==='freefall'?'Carry medicine across a rain-soaked skyline. Choose your route and find the landing zone.':g.desc;$('#launch').href=g.play;$('#source').href=g.source;
  $('#source').setAttribute('aria-label',g.title+' on GitHub');saveState($('#heroSave'),g);
  document.querySelectorAll('#dots button').forEach((b,j)=>b.setAttribute('aria-pressed',String(j===slide)));
 }
@@ -194,11 +194,11 @@ function details(g){
  ${g.credits?'<p><a href="'+esc(g.credits)+'" '+external+'>License &amp; asset credits ↗</a></p>':''}
  ${row('#install/'+g.id,'share','Add to Home Screen')}
  ${remixable(g)?row('/studio/#remix/'+g.id,'code','Remix in Creator Studio','Open an independent draft in your browser.'):''}
- ${arcadeBranch(g)?row(g.source.replace('https://github.com/','https://github.dev/'),'code','Edit this game branch','Send your pull request to game-'+g.id+'.'):''}
+ ${arcadeBranch(g)||star?row(g.source.replace('https://github.com/','https://github.dev/'),'code','Edit this game branch','Send your pull request to game-'+g.id+'.'):''}
  ${bundle?row(g.play+'source.bundle','fork','Download Git repository','Clone this release from the downloaded bundle.'):star?'':row(g.source+'/fork','fork','Fork on GitHub','Edit a copy and propose your changes in a pull request.')}
  ${star||bundle?'':row(g.source+'/graphs/contributors','people','Code contributors','See public contributions on GitHub.')}
  ${star||bundle?'':row(g.source.replace('https://github.com/','https://github.dev/'),'code','Edit in GitHub’s web editor')}
- ${row(arcadeBranch(g)?'https://github.com/tituspaine/og-arcade/issues/new?title='+encodeURIComponent('['+g.title+'] '):star||bundle?repo+'/issues':g.source+'/issues','people','Contribute or report an issue')}
+ ${row(arcadeBranch(g)||star?'https://github.com/tituspaine/og-arcade/issues/new?title='+encodeURIComponent('['+g.title+'] '):star||bundle?repo+'/issues':g.source+'/issues','people','Contribute or report an issue')}
  <button class="linkRow" id="copyGame">${icon('share')}Share this game</button>`);
  $('#copyGame').onclick=async()=>{const info={title:g.title,url:location.href};try{if(navigator.share)await navigator.share(info);else{await navigator.clipboard.writeText(info.url);$('#copyGame').textContent='Link copied'}}catch{if(!navigator.share)$('#copyGame').textContent=info.url}};
 }
@@ -267,7 +267,7 @@ function platform(){
  <a href="#submit"><b>01</b><span>Your own game<small>Publish a free, playable game in the library. A reviewer tests it and confirms your creator credit.</small></span>${icon('right')}</a></div>
  <form id="lookup"><label for="handle">Check public credits</label><div class="handle"><input required type="text" id="handle" placeholder="GitHub username" maxlength="40" autocapitalize="none" autocomplete="off" spellcheck="false"><button class="btn primary">Check</button></div></form>
  <div id="record" role="status" aria-live="polite"></div>
- <p class="fine">This lookup stays on your device. GitHub identifies the author on each pull request. Maintainers review all changes before release.</p>
+ <p class="fine">Your search stays on this device. GitHub identifies the author on each pull request. Maintainers review all changes before release.</p>
  ${row(repo+'/issues/new?title='+encodeURIComponent('[OG Games] Review my game credits')+'&body='+encodeURIComponent('My game on OG Games and its source link\n\nMy accepted improvements (one game link and merged pull request per line)\n\nWhat changed and how I tested it\n'), 'people','Request credit review','Share public proof of your work on GitHub.')}
  ${row(repo,'github','Explore platform source','Store, Creator Studio and player services')}
  ${row(base+'/CONTRIBUTING.md','code','How to contribute')}`);
@@ -412,7 +412,7 @@ window.onhashchange=()=>route();
 async function loadCatalog(){
  catalog='loading';render();
  try{
-  const response=await fetch('/community.json?release=70deb6ce13842df1');
+  const response=await fetch('/community.json?release=3f73a099ccce7c74');
   if(!response.ok||response.headers.get('X-OG-Catalog')==='fallback')throw Error();
   const list=await response.json();
   if(!Array.isArray(list))throw Error();

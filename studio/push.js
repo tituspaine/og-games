@@ -9,7 +9,8 @@ function update(){
  review.hidden=true;status.textContent='';clear();
  const repo=repoField.value.trim().replace(/^https:\/\/github\.com\//i,'').replace(/\/$/,'').replace(/\.git$/i,'');
  const ok=/^[a-z\d][a-z\d-]{0,38}\/[a-z\d_-][a-z\d._-]{0,99}$/i.test(repo);
- element('target').textContent=ok?'Create a review branch with index.html in '+repo+'.':'Enter owner/repository to continue.';
+ const branch=repo.toLowerCase().endsWith('/og-arcade')&&element('direct').dataset.base;
+ element('target').textContent=branch?'Base branch for your fork of OG Arcade · '+branch:ok?'Create a review branch with index.html in '+repo+'.':'Enter owner/repository to continue.';
  send.disabled=!ok;return ok?repo:'';
 }
 repoField.addEventListener('input',update);
@@ -52,11 +53,14 @@ send.onclick=async()=>{
   if(target.private||target.visibility!=='public'||target.archived||target.disabled||target.full_name.toLowerCase()!==repo.toLowerCase())throw Error('Choose an active public repository.');
   if(!target.license||!target.license.spdx_id||['NOASSERTION','NONE'].includes(target.license.spdx_id))throw Error('Add a recognized open-source license to the repository first.');
   if((source.includes('Star Skipper | Copyright 2026')||source.includes('OG remix of '))&&target.license.spdx_id!=='Apache-2.0')throw Error('Use the Apache 2.0 license for this OG remix in the guided flow.');
-  const base=target.default_branch;
+  if(repo.toLowerCase()==='tituspaine/og-games')throw Error('Use the platform contribution process for this repository.');
+  const arcade=repo.toLowerCase()==='tituspaine/og-arcade'||target.parent?.full_name?.toLowerCase()==='tituspaine/og-arcade';
+  const base=arcade?element('direct').dataset.base:target.default_branch;
+  if(arcade&&!/^game-[a-z0-9-]+$/.test(base))throw Error('Open a game from OG Arcade before updating a fork of this collection.');
   if(!/^[A-Za-z0-9_.-]+$/.test(base))throw Error('For this project, use the GitHub website to propose changes.');
   const ref=await api('/git/ref/heads/'+encodeURIComponent(base));
   const sha=ref.object.sha;
-  if(!/^[a-f0-9]{40}$/.test(sha))throw Error('Could not confirm the default branch.');
+  if(!/^[a-f0-9]{40}$/.test(sha))throw Error('Could not confirm the base branch.');
   const file=await api('/contents/index.html?ref='+sha,'GET',null,true);
   if(file&&file.type!=='file')throw Error('index.html is not a regular file.');
   if(file?.content?.replace(/\s/g,'')===content)throw Error('The current game already matches index.html.');
@@ -66,7 +70,7 @@ send.onclick=async()=>{
   status.textContent='Uploading index.html to the review branch…';
   await api('/contents/index.html','PUT',{branch,content,message:'Propose browser game changes from OG Games Studio',...(file?{sha:file.sha}:{})});
   status.textContent='Pushed to '+branch+'. Review the diff on GitHub and open a pull request when ready.';
-  review.href='https://github.com/'+repo+'/compare/'+encodeURIComponent(base)+'...'+branch+'?expand=1';review.hidden=false;
+  review.href=arcade?'https://github.com/tituspaine/og-arcade/compare/'+base+'...'+repo.split('/')[0]+':'+branch+'?expand=1':'https://github.com/'+repo+'/compare/'+encodeURIComponent(base)+'...'+branch+'?expand=1';review.hidden=false;
  }catch(e){status.textContent=(made?'Branch '+branch+' was created. Verify its contents before retrying. ':'')+(e.name==='Error'?e.message:'Check GitHub for any new branch or commit before retrying.')}
  finally{send.disabled=repoField.disabled=tokenField.disabled=false;clear()}
 };

@@ -37,6 +37,7 @@ async function run(){
  if(pr.base.repo.full_name!==slug||pr.base.ref!=='main')throw Error('Unexpected target');
  const files=await api(path+'/files?per_page=100');
  const games=read('community.json').concat([
+   {id:'star-skipper',source:'https://github.com/tituspaine/og-arcade/tree/game-star-skipper',play:'/star-skipper/'},
    {id:'cow-mobile',source:'https://github.com/tituspaine/COW',play:'https://cow-mobile.tituspainework.workers.dev/'},
    {id:'biker-lite',source:'https://github.com/tituspaine/LiteBike',play:'https://bikerlite.com/'}
  ]);

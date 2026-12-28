@@ -74,7 +74,8 @@
 <button id="starter" class="template"><span><b>Star Skipper</b><small>Customize colors, speed and scoring.</small></span><span>Start →</span></button>
 <div class="rowButtons"><button id="blank">Blank HTML</button><button id="import">Open HTML</button><button id="gitImport">From GitHub</button></div>
 <div id="catalog" hidden><h3>Remix an OG game</h3><p class="caption">Start with a copy of the published source. Review the code before running it.</p>
-<div id="remixes"></div></div>
+<input id="findRemix" type="search" placeholder="Find a game to remix" aria-label="Find a game to remix" autocomplete="off">
+<small id="remixCount" role="status"></small><div id="remixes"></div></div>
 </dialog>
 <dialog id="fromGit">
 <div class="tools"><h2>Import from GitHub</h2><button class="close" type="button" aria-label="Close">×</button></div>
@@ -99,7 +100,8 @@
 </dialog>
 <dialog id="guide"><div class="tools"><h2>Publish your game</h2><button class="close" type="button" aria-label="Close">×</button></div>
 <p>Review your code, credits and license first. Remove all secrets. Publishing uses a public repository you control.</p>
-<button class="accent" id="direct">Push to a GitHub branch</button>
+<div hidden id="contribute"><h3>Improve the original</h3><p id="branchHelp"></p><div class="links"><a id="branchEdit" target="_blank" rel="noopener noreferrer">Edit on GitHub ↗</a><button id="copyBranch">Copy changes</button></div></div>
+<button class="accent" id="direct">Push to your repository</button>
 <p>Or use the steps below without a token.</p>
 <ol><li><strong>Save your game</strong><p>Test it, then save a single file called index.html.</p><button class="download">Download index.html</button></li>
 <li><strong>Share the source</strong><p>Create a public repository for this game. Choose a license, include upstream notices and document your changes. For OG remixes keep Apache 2.0. Use Add file → Upload files to commit index.html. Include credits for every collaborator and asset in your README.</p>
@@ -109,10 +111,10 @@
 <a id="editLink" target="_blank" rel="noopener noreferrer" hidden>Edit index.html on GitHub ↗</a>
 <small>For a root index.html on main, paste the copied source and commit or propose your edit.</small><button id="copyEdit">Copy code</button></details></li>
 <li><strong>Put it online</strong><p>In Workers &amp; Pages, create a Pages project with Direct Upload. Upload a folder or ZIP containing index.html at its root. Test the public link.</p><a href="https://dash.cloudflare.com/" rel="noopener noreferrer" target="_blank">Open Cloudflare ↗</a><p>For automatic deployments, import your GitHub project in Cloudflare instead. After you merge an approved change, Cloudflare builds the updated game.</p><a href="https://signup.orendrix.com/network/open/hosting" target="_blank" rel="noopener noreferrer">Connect hosting in Orendrix ↗</a></li>
-<li><strong>Submit to OG Games</strong><p>Send your playable URL and public GitHub link for review.</p><a href="/#submit">Submit game ↗</a></li></ol>
+<li><strong>Submit to OG Games</strong><p>Send your playable URL and public GitHub link for review.</p><a href="/#submit">Submit game ↗</a></li></ol><a href="/#platform">Check platform contribution credits ↗</a>
 </dialog>
 <dialog id="upload"><div class="tools"><h2>Push to GitHub</h2><button class="close" type="button" aria-label="Close">×</button></div>
-<p>Choose your own public repo or fork with a license. We’ll commit the complete game as index.html on a new branch. Your default branch stays unchanged.</p>
+<p>Choose your own public repo or fork with a license. We’ll commit the complete game as index.html on a new branch. Your default branch stays unchanged. If you are editing an OG Arcade fork, include all branches when forking.</p>
 <label>Public repository<input id="targetRepo" placeholder="owner/repository" autocapitalize="none" autocomplete="off" spellcheck="false"></label>
 <p>For this optional direct push, use a <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">short-lived GitHub token ↗</a>. Select only this repository and allow Contents read and write. Keep other permissions off.</p>
 <label>Fine-grained token<input id="githubKey" type="password" placeholder="github_pat_…" autocomplete="off" autocapitalize="none" spellcheck="false"></label>

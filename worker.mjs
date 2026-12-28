@@ -1,13 +1,13 @@
 import {player} from './player.mjs';
 // Refresh the branch cache when shipping a catalog change with the Worker.
 // Routine catalog-only merges still flow through the branch URL.
-const config='https://raw.githubusercontent.com/tituspaine/og-games/main/community.json?release=70deb6ce13842df1';
-const starScript="'sha256-4nAOcHwd6/asp65Bc9sf8KKyltE1Jyo4MXIrf1Sm+fw='";
+const config='https://raw.githubusercontent.com/tituspaine/og-games/main/community.json?release=3f73a099ccce7c74';
+const starScript="'sha256-XPnxaMF6uyAWCm6E1KkD+F6CRXz2WtOq0eOmKGRQC/8='";
 const common="default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; connect-src 'self'; ";
 // Keep the checked-in release playable through an upstream outage or a stale
 // GitHub edge. Reject only specific obsolete snapshots, so future catalog edits,
 // including removals, are picked up without a Worker deploy.
-const stale=new Set(["1273506d93eb4c3893843fdd50155a3f866c1a708f066a0c0895a8f4f460f4a9","ea93c57ee3e6a347200e57d3253af93aa322021167fc9603a7e8a504a68e2b99","5166e0752ab8281323efc185d596f30d1b50786b4460da21a367f5a54e965b3b", "ca8185d0381b47a22aab677046332f783154170632897cc188f4d08e0330569a", "d593e3882cafb971296e432fd112f1b7e6eb3d7ae4ad7ddabf71a2eff1d30fd6"]);
+const stale=new Set(["053fc8a27f8b0b6447430127f5f400937e33e35439424c74c6e87b02d23be2c5","1273506d93eb4c3893843fdd50155a3f866c1a708f066a0c0895a8f4f460f4a9","5166e0752ab8281323efc185d596f30d1b50786b4460da21a367f5a54e965b3b", "ca8185d0381b47a22aab677046332f783154170632897cc188f4d08e0330569a", "d593e3882cafb971296e432fd112f1b7e6eb3d7ae4ad7ddabf71a2eff1d30fd6"]);
 async function catalog(request,env){
  const headers={'Cache-Control':'no-cache, must-revalidate','X-Content-Type-Options':'nosniff','X-OG-Catalog':'github'};
  try{
@@ -35,7 +35,7 @@ async function catalog(request,env){
 export default {
  async fetch(request,env){
   const u=new URL(request.url),p=u.pathname;
-  const release=p.match(/^\/api\/releases\/(wildroot|relic|twin-tides|cinderline|orbit-salvage|honeyfield|switchyard|glassworks|harbor-kitchen|summit-siege|deep-drill|cloudcap|inkbound|fairwind|velvet-break|snowline|pressroom|clean-sheet|lunar-cradle|windlass|parcel-parade|mossbound|lantern-fox|arc-court|wordloom|ember-court|rail-sentinel|moss-links|firefly-waltz|night-wires|saltwing|icehouse|coral-market|reef-relief|copper-current|brass-lanes|steamstead|moonwell|bastion-bell|cutback|paw-academy|dusk-crossing|sable-sprint|spin-club|moonlift|northern-glass|frost-ferry|sand-volley|second-glance|tin-scout|moth-circuit|kite-drift|starlit-scribe|patchwork-port|rookery-run|highwater|frost-mixer|candlewatch|meteor-loom|haulpin|greenhouse-seven|slipvault|cave-courier|summit-grip|midnight-audit|atlas-bloom|mirror-armada|brassbound|marsh-marshal)$/);
+  const release=p.match(/^\/api\/releases\/(wildroot|relic|twin-tides|cinderline|orbit-salvage|honeyfield|switchyard|glassworks|harbor-kitchen|summit-siege|deep-drill|cloudcap|inkbound|fairwind|velvet-break|snowline|pressroom|clean-sheet|lunar-cradle|windlass|parcel-parade|mossbound|lantern-fox|arc-court|wordloom|ember-court|rail-sentinel|moss-links|firefly-waltz|night-wires|saltwing|icehouse|coral-market|reef-relief|copper-current|brass-lanes|steamstead|moonwell|bastion-bell|cutback|paw-academy|dusk-crossing|sable-sprint|spin-club|moonlift|northern-glass|frost-ferry|sand-volley|second-glance|tin-scout|moth-circuit|kite-drift|starlit-scribe|patchwork-port|rookery-run|highwater|frost-mixer|candlewatch|meteor-loom|haulpin|greenhouse-seven|slipvault|cave-courier|summit-grip|midnight-audit|atlas-bloom|mirror-armada|crease|letter-lagoon|brassbound|marsh-marshal|switchpin|signal-grove|rope-isles|rift-anchor|tide-rod|midway-mogul|turntable-town|obsidian-oath|shuttle-rise|orbit-nursery|firefly-abbey|northstar-dispatch|granite-bay|butterfly-bureau|polar-relay|sporefall|runway-nine|candle-courier|featherweight|vault-rat|disc-trail|lost-caption|pebble-rite|ember-bucket|whirltrack|bento-bench|kiln-creek|night-orchard|vaultline|penny-arcade|wind-cipher|solar-harpoon|reedwater|mask-parade|borderlight|sandglass-steps|rivet-yard|foam-foundry|sumstream|beacon-warden|breakpoint-billiards|sky-ranch|foxglove-keep|skyhook-express|trailblazer|rhyme-relay|opal-vault|nova-swarm|aerial-silk|last-broadcast|bannerfall)$/);
   if(release){
     if(request.method!=='GET')return new Response(null,{status:405});
     try{

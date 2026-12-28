@@ -20,7 +20,7 @@ Use the contributor’s public GitHub numeric ID from their pull requests. Revie
 ]
 ```
 
-Keep the source and play URL identical to the reviewed entry. Update or revoke stale records if a game changes owners, stops working or disappears. Rebuild the public assets on credit updates. A handle lookup shows progress only. The review uses GitHub's numeric author ID, accepted records on the trusted branch and GitHub's response for each merged pull request. Run `node check-platform.mjs NUMBER` from the trusted default branch. A failed or missing check blocks approval. Never execute submitted code with credentials.
+For an OG Arcade change use the full listing source, including /tree/game-SLUG. The check verifies the pull request targeted this exact branch. Keep the source and play URL identical to the reviewed entry. Update or revoke stale records if a game changes owners, stops working or disappears. Rebuild the public assets on credit updates. A handle lookup shows progress only. The review uses GitHub's numeric author ID, accepted records on the trusted branch and GitHub's response for each merged pull request. Run `node check-platform.mjs NUMBER` from the trusted default branch. A failed or missing check blocks approval. Never execute submitted code with credentials.
 
 Only the platform owner maintains the eligibility rules, workflows and credit records. The owner can operate the service without contributor credits. Changes confined to community.json or the starter game remain open for review. Check every file on catalog submissions. Mixed changes are platform contributions. All direct pushes and releases remain maintainer operations.
 
@@ -42,7 +42,7 @@ In the game repo, add the source, play instructions, live URL, build and test st
 
 ## Improve an existing game
 
-Open the listing's source link. Check the project's contribution rules, fork it and make a branch. Include a short reason, reproduction steps and device test results in your pull request. Send game changes to that game's repository. For Star Skipper or the store target **main** in this repository. Request credits for yourself and co-creators by public name or handle, with their permission.
+Open the listing's source link. Check the project's contribution rules, fork it and make a branch. Include a short reason, reproduction steps and device test results in your pull request. Send game changes to that game's repository. For Star Skipper use [game-star-skipper](https://github.com/tituspaine/og-arcade/tree/game-star-skipper). Platform changes target **main** in this repository. Request credits for yourself and co-creators by public name or handle, with their permission.
 
 ## Review checklist for maintainers
 

@@ -74,17 +74,70 @@ const games=new Map([
   ["midnight-audit", "Midnight Audit"],
   ["atlas-bloom", "Atlas Bloom"],
   ["mirror-armada", "Mirror Armada"],
+  ["crease", "Crease"],
+  ["letter-lagoon", "Letter Lagoon"],
   ["brassbound", "Brassbound"],
-  ["marsh-marshal", "Marsh Marshal"]
+  ["marsh-marshal", "Marsh Marshal"],
+  ["switchpin", "Switchpin"],
+  ["signal-grove", "Signal Grove"],
+  ["rope-isles", "Rope Isles"],
+  ["rift-anchor", "Rift Anchor"],
+  ["tide-rod", "Tide Rod"],
+  ["midway-mogul", "Midway Mogul"],
+  ["turntable-town", "Turntable Town"],
+  ["obsidian-oath", "Obsidian Oath"],
+  ["shuttle-rise", "Shuttle Rise"],
+  ["orbit-nursery", "Orbit Nursery"],
+  ["firefly-abbey", "Firefly Abbey"],
+  ["northstar-dispatch", "Northstar Dispatch"],
+  ["granite-bay", "Granite Bay"],
+  ["butterfly-bureau", "Butterfly Bureau"],
+  ["polar-relay", "Polar Relay"],
+  ["sporefall", "Sporefall"],
+  ["runway-nine", "Runway Nine"],
+  ["candle-courier", "Candle Courier"],
+  ["featherweight", "Featherweight"],
+  ["vault-rat", "Vault Rat"],
+  ["disc-trail", "Disc Trail"],
+  ["lost-caption", "Lost Caption"],
+  ["pebble-rite", "Pebble Rite"],
+  ["ember-bucket", "Ember Bucket"],
+  ["whirltrack", "Whirltrack"],
+  ["bento-bench", "Bento Bench"],
+  ["kiln-creek", "Kiln Creek"],
+  ["night-orchard", "Night Orchard"],
+  ["vaultline", "Vaultline"],
+  ["penny-arcade", "Penny Arcade"],
+  ["wind-cipher", "Wind Cipher"],
+  ["solar-harpoon", "Solar Harpoon"],
+  ["reedwater", "Reedwater"],
+  ["mask-parade", "Mask Parade"],
+  ["borderlight", "Borderlight"],
+  ["sandglass-steps", "Sandglass Steps"],
+  ["rivet-yard", "Rivet Yard"],
+  ["foam-foundry", "Foam Foundry"],
+  ["sumstream", "Sumstream"],
+  ["beacon-warden", "Beacon Warden"],
+  ["breakpoint-billiards", "Breakpoint Billiards"],
+  ["sky-ranch", "Sky Ranch"],
+  ["foxglove-keep", "Foxglove Keep"],
+  ["skyhook-express", "Skyhook Express"],
+  ["trailblazer", "Trailblazer"],
+  ["rhyme-relay", "Rhyme Relay"],
+  ["opal-vault", "Opal Vault"],
+  ["nova-swarm", "Nova Swarm"],
+  ["aerial-silk", "Aerial Silk"],
+  ["last-broadcast", "Last Broadcast"],
+  ["bannerfall", "Bannerfall"]
 ]);
 function gitBundle(repo){
- const match=String(repo).match(/^tituspaine\/og-(wildroot|relic|twin-tides|cinderline|orbit-salvage|honeyfield|switchyard|glassworks|harbor-kitchen|summit-siege|deep-drill|cloudcap|inkbound|fairwind|velvet-break|snowline|pressroom|clean-sheet|lunar-cradle|windlass|parcel-parade|mossbound|lantern-fox|arc-court|wordloom|ember-court|rail-sentinel|moss-links|firefly-waltz|night-wires|saltwing|icehouse|coral-market|reef-relief|copper-current|brass-lanes|steamstead|moonwell|bastion-bell|cutback|paw-academy|dusk-crossing|sable-sprint|spin-club|moonlift|northern-glass|frost-ferry|sand-volley|second-glance|tin-scout|moth-circuit|kite-drift|starlit-scribe|patchwork-port|rookery-run|highwater|frost-mixer|candlewatch|meteor-loom|haulpin|greenhouse-seven|slipvault|cave-courier|summit-grip|midnight-audit|atlas-bloom|mirror-armada|brassbound|marsh-marshal)$/);
+ const match=String(repo).match(/^tituspaine\/og-(wildroot|relic|twin-tides|cinderline|orbit-salvage|honeyfield|switchyard|glassworks|harbor-kitchen|summit-siege|deep-drill|cloudcap|inkbound|fairwind|velvet-break|snowline|pressroom|clean-sheet|lunar-cradle|windlass|parcel-parade|mossbound|lantern-fox|arc-court|wordloom|ember-court|rail-sentinel|moss-links|firefly-waltz|night-wires|saltwing|icehouse|coral-market|reef-relief|copper-current|brass-lanes|steamstead|moonwell|bastion-bell|cutback|paw-academy|dusk-crossing|sable-sprint|spin-club|moonlift|northern-glass|frost-ferry|sand-volley|second-glance|tin-scout|moth-circuit|kite-drift|starlit-scribe|patchwork-port|rookery-run|highwater|frost-mixer|candlewatch|meteor-loom|haulpin|greenhouse-seven|slipvault|cave-courier|summit-grip|midnight-audit|atlas-bloom|mirror-armada|crease|letter-lagoon|brassbound|marsh-marshal|switchpin|signal-grove|rope-isles|rift-anchor|tide-rod|midway-mogul|turntable-town|obsidian-oath|shuttle-rise|orbit-nursery|firefly-abbey|northstar-dispatch|granite-bay|butterfly-bureau|polar-relay|sporefall|runway-nine|candle-courier|featherweight|vault-rat|disc-trail|lost-caption|pebble-rite|ember-bucket|whirltrack|bento-bench|kiln-creek|night-orchard|vaultline|penny-arcade|wind-cipher|solar-harpoon|reedwater|mask-parade|borderlight|sandglass-steps|rivet-yard|foam-foundry|sumstream|beacon-warden|breakpoint-billiards|sky-ranch|foxglove-keep|skyhook-express|trailblazer|rhyme-relay|opal-vault|nova-swarm|aerial-silk|last-broadcast|bannerfall)$/);
  return match?match[1]:'';
 }
 function sourceURL(repo){
  const slug=gitBundle(repo);
- if(["mossbound", "arc-court", "deep-drill", "cloudcap", "inkbound", "fairwind", "velvet-break", "snowline", "pressroom", "clean-sheet"].includes(slug))return 'https://github.com/tituspaine/og-arcade/tree/game-'+slug;
- return slug&&!["mossbound", "arc-court", "twin-tides", "cinderline", "orbit-salvage", "honeyfield", "switchyard", "glassworks", "harbor-kitchen", "summit-siege", "deep-drill", "cloudcap", "inkbound", "fairwind", "velvet-break", "snowline", "pressroom", "clean-sheet", "freefall", "driftwing", "flux", "tidebreak", "coil-garden", "afterimage", "ricochet", "rush-hour", "wildroot", "last-light", "relic", "undertow"].includes(slug)?'https://og-'+slug+'.tituspainework.workers.dev/source/':'https://github.com/'+repo;
+ if(["lunar-cradle", "windlass", "parcel-parade", "mossbound", "lantern-fox", "arc-court", "wordloom", "ember-court", "rail-sentinel", "moss-links", "firefly-waltz", "night-wires", "saltwing", "icehouse", "coral-market", "reef-relief", "copper-current", "brass-lanes", "steamstead", "moonwell", "bastion-bell", "cutback", "paw-academy", "dusk-crossing", "sable-sprint", "spin-club", "moonlift", "northern-glass", "frost-ferry", "sand-volley", "second-glance", "tin-scout", "moth-circuit", "kite-drift", "starlit-scribe", "patchwork-port", "rookery-run", "highwater", "frost-mixer", "candlewatch", "meteor-loom", "haulpin", "greenhouse-seven", "slipvault", "cave-courier", "summit-grip", "midnight-audit", "atlas-bloom", "mirror-armada", "crease", "letter-lagoon", "brassbound", "marsh-marshal", "switchpin", "signal-grove", "rope-isles", "rift-anchor", "tide-rod", "midway-mogul", "turntable-town", "obsidian-oath", "shuttle-rise", "orbit-nursery", "firefly-abbey", "northstar-dispatch", "granite-bay", "butterfly-bureau", "polar-relay", "sporefall", "runway-nine", "candle-courier", "featherweight", "vault-rat", "disc-trail", "lost-caption", "pebble-rite", "ember-bucket", "whirltrack", "bento-bench", "kiln-creek", "night-orchard", "vaultline", "penny-arcade", "wind-cipher", "solar-harpoon", "reedwater", "mask-parade", "borderlight", "sandglass-steps", "rivet-yard", "foam-foundry", "sumstream", "beacon-warden", "breakpoint-billiards", "sky-ranch", "foxglove-keep", "skyhook-express", "trailblazer", "rhyme-relay", "opal-vault", "nova-swarm", "aerial-silk", "last-broadcast", "bannerfall", "deep-drill", "cloudcap", "inkbound", "fairwind", "velvet-break", "snowline", "pressroom", "clean-sheet"].includes(slug))return 'https://github.com/tituspaine/og-arcade/tree/game-'+slug;
+ return slug&&!["lunar-cradle", "windlass", "parcel-parade", "mossbound", "lantern-fox", "arc-court", "wordloom", "ember-court", "rail-sentinel", "moss-links", "firefly-waltz", "night-wires", "saltwing", "icehouse", "coral-market", "reef-relief", "copper-current", "brass-lanes", "steamstead", "moonwell", "bastion-bell", "cutback", "paw-academy", "dusk-crossing", "sable-sprint", "spin-club", "moonlift", "northern-glass", "frost-ferry", "sand-volley", "second-glance", "tin-scout", "moth-circuit", "kite-drift", "starlit-scribe", "patchwork-port", "rookery-run", "highwater", "frost-mixer", "candlewatch", "meteor-loom", "haulpin", "greenhouse-seven", "slipvault", "cave-courier", "summit-grip", "midnight-audit", "atlas-bloom", "mirror-armada", "crease", "letter-lagoon", "brassbound", "marsh-marshal", "switchpin", "signal-grove", "rope-isles", "rift-anchor", "tide-rod", "midway-mogul", "turntable-town", "obsidian-oath", "shuttle-rise", "orbit-nursery", "firefly-abbey", "northstar-dispatch", "granite-bay", "butterfly-bureau", "polar-relay", "sporefall", "runway-nine", "candle-courier", "featherweight", "vault-rat", "disc-trail", "lost-caption", "pebble-rite", "ember-bucket", "whirltrack", "bento-bench", "kiln-creek", "night-orchard", "vaultline", "penny-arcade", "wind-cipher", "solar-harpoon", "reedwater", "mask-parade", "borderlight", "sandglass-steps", "rivet-yard", "foam-foundry", "sumstream", "beacon-warden", "breakpoint-billiards", "sky-ranch", "foxglove-keep", "skyhook-express", "trailblazer", "rhyme-relay", "opal-vault", "nova-swarm", "aerial-silk", "last-broadcast", "bannerfall", "twin-tides", "cinderline", "orbit-salvage", "honeyfield", "switchyard", "glassworks", "harbor-kitchen", "summit-siege", "deep-drill", "cloudcap", "inkbound", "fairwind", "velvet-break", "snowline", "pressroom", "clean-sheet", "freefall", "driftwing", "flux", "tidebreak", "coil-garden", "afterimage", "ricochet", "rush-hour", "wildroot", "last-light", "relic", "undertow"].includes(slug)?'https://og-'+slug+'.tituspainework.workers.dev/source/':'https://github.com/'+repo;
 }
 const memory=new Map();
 const uid=()=>crypto.randomUUID();
@@ -171,7 +224,7 @@ function title(){
   const link=$('upstream'),repo=repoName(current?.repo);
   const starter=html.value.includes('Star Skipper | Copyright 2026');
   link.hidden=!repo&&!starter;
-  if(!link.hidden)link.href=repo?sourceURL(repo):'https://github.com/tituspaine/og-games/tree/main/star-skipper';
+  if(!link.hidden)link.href=repo?sourceURL(repo):'https://github.com/tituspaine/og-arcade/tree/game-star-skipper';
   else link.removeAttribute('href');
 }
 function select(p,preview=false){
@@ -342,7 +395,7 @@ $('fetchRepo').onsubmit=e=>{
 // Only display published OG games. The allowlist, never catalog data, builds the import URL.
 async function templates(){
   try{
-    const response=await fetch('/community.json?release=70deb6ce13842df1',{signal:AbortSignal.timeout(6500)});
+    const response=await fetch('/community.json?release=3f73a099ccce7c74',{signal:AbortSignal.timeout(6500)});
     if(!response.ok)return;
     const rows=await response.json();
     if(!Array.isArray(rows))return;
@@ -355,6 +408,16 @@ async function templates(){
       $('remixes').append(button);
     }
     $('catalog').hidden=!$('remixes').childElementCount;
+    const search=$('findRemix');
+    search.oninput=()=>{
+      const value=search.value.trim().toLowerCase();let visible=0;
+      for(const el of $('remixes').children){
+        el.hidden=!el.textContent.toLowerCase().includes(value);
+        if(!el.hidden)visible++;
+      }
+      $('remixCount').textContent=visible===0?'No matches. Try a shorter title.':visible+' games available';
+    };
+    search.oninput();
   }catch{/* Starter, local files, and explicit imports remain available offline. */}
 }
 templates();
@@ -488,7 +551,20 @@ $('readme').onclick=()=>{
 for(const button of document.querySelectorAll('.download'))button.onclick=download;
 for(const button of document.querySelectorAll('.close'))button.onclick=()=>button.closest('dialog').close();
 $('ask').onclick=()=>{$('manual').hidden=true;$('ai').showModal()};
-$('publish').onclick=()=>{checkpoint();$('guide').showModal()};
+$('copyBranch').onclick=()=>copy(html.value);
+$('publish').onclick=()=>{
+  checkpoint();
+  const origin=repoName(current?.repo);
+  const slug=gitBundle(origin);
+  const branch=slug&&sourceURL(origin)==='https://github.com/tituspaine/og-arcade/tree/game-'+slug?'game-'+slug:'';
+  $('contribute').hidden=!branch;
+  $('direct').dataset.base=branch;
+  if(branch){
+    $('branchHelp').textContent='Copy your changes. Open '+branch+' on GitHub and propose an edit to index.html. Keep the original credits.';
+    $('branchEdit').href='https://github.com/tituspaine/og-arcade/edit/'+branch+'/index.html';
+  }
+  $('guide').showModal()
+};
 $('repo').oninput=()=>{
   const repo=$('repo').value.trim().replace(/^https:\/\/github\.com\//i,'').replace(/\/$/,'');
   if(!/^[\w-]+\/[\w.-]+$/.test(repo)||repo.endsWith('/..')||repo.endsWith('/.')){$('editLink').hidden=true;return}

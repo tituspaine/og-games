@@ -39,11 +39,41 @@ span{color:#ffda77}
 @media(max-height:460px){section{top:69%}p{line-height:1.3}nav a{font-size:12px}#action{min-width:167px}}
 @media(max-width:600px){nav a{font-size:12px}}
 @media(max-height:320px){p{margin-top:10px;font-size:11px}nav button,nav a{height:34px}}
+[hidden]{display:none!important}
+#missions{font-size:13px;color:#ffdb80}
+#board{width:min(560px,94vw);color:white;background:linear-gradient(150deg,#281455,#100a29);border:1px solid #9477d7;border-radius:19px;padding:clamp(14px,3vw,24px);max-height:92dvh;overflow:auto}
+#board::backdrop{background:#070519da}
+#board header,#launch{display:flex;align-items:center;justify-content:space-between;gap:9px}
+#board h1{font-size:clamp(18px,4vw,22px);margin:0;letter-spacing:-.06em}
+#board p{margin:8px 0 15px;color:#e8defb;font-size:14px;line-height:1.4}
+#flightList{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+#flightList button{min-height:58px;height:auto;display:grid;padding:8px 10px;justify-content:start;text-align:left;font-size:clamp(12px,3.6vw,15px);row-gap:3px;line-height:1.3}
+#flightList small{font-size:12px;color:#bca8f2}
+#flightList .won small{color:#81ffcf}
+#flightList [aria-pressed=true]{border-color:#ffca77;background:#52317d}
+#launch{justify-content:stretch}
+#launch button{flex:1;min-height:49px}
+#depart{color:#1b1637;background:#ffca77}
+#board h2{margin:20px 0 0;color:#ffdc78;font-size:18px}
+#board #brief{min-height:3.9em}
+#hint{padding:0 6px}
+@media(max-width:390px){nav{gap:4px}nav button,nav a{padding:0 7px}#missions{font-size:12px}}
+@media(max-height:450px){#board #brief{min-height:auto}#board h2{margin-top:10px}#board p{margin-bottom:8px}#board #summary{display:none}#flightList{grid-template-columns:repeat(4,1fr)}}
+@media(max-height:650px){
+ #board{padding:8px 12px;max-height:96dvh}
+ #board h2{margin-top:9px;font-size:16px}
+ #board #brief{min-height:auto;font-size:13px;margin:5px 0 8px}
+ #flightList{gap:5px}
+ #flightList button{min-height:47px;padding:4px 6px;font-size:12px;line-height:1.18}
+ #launch button{min-height:44px}
+}
+@media(max-height:500px){#summary{display:none}#flightList{grid-template-columns:repeat(4,1fr)}}
 </style>
 <main>
 <canvas aria-label="Star Skipper. Collect stars and dodge asteroids. Drag or use left and right arrow keys."></canvas>
 <nav>
 <a href="https://oggames.orendrix.com/"><svg viewBox="0 0 24 24"><path d="M20 12H4m7 7-7-7 7-7"/></svg>OG Games</a>
+<button id="missions" aria-haspopup="dialog">Missions</button>
 <button id="sound" aria-label="Mute" title="Sound (M)"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9Z"/><path id="waves" d="M16 9q3 3 0 6m3-9q6 6 0 12"/></svg></button>
 <button id="pause" aria-label="Pause" title="Pause (P)" disabled><svg viewBox="0 0 24 24"><path id="bars" d="M8 5v14M16 5v14" stroke-width="4"/></svg></button>
 </nav>
@@ -52,6 +82,15 @@ span{color:#ffda77}
 <p id="hint">Drag or use ← → to steer<br><span>Collect stars</span> · Dodge asteroids</p>
 </section>
 </main>
+<dialog id="board" aria-labelledby="boardTitle">
+<header><h1 id="boardTitle">Flight missions</h1><button id="dismiss" aria-label="Close missions">✕</button></header>
+<p id="summary"></p>
+<div id="flightList"></div>
+<h2 id="flightName"></h2>
+<p id="brief" aria-live="polite"></p>
+<div id="launch"><button id="endless">Endless</button><button id="depart">Launch →</button></div>
+</dialog>
+
 <script>
 if(location.protocol==="https:"&&location.hostname==="oggames.orendrix.com"&&"serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js").catch(()=>{});
 'use strict';
@@ -275,6 +314,210 @@ function burst(x,y,color,count){
 function bonus(n,x,y,color){
   bonuses+=n;popups.push({n,x:limit(x,17,W-17),y,t:.85,color});
 }
+// Each route describes an authored path in nine columns. Routes and
+// movement scale with the available width and the Studio ship-speed dial.
+const flights=[
+ ['Gold belt','Catch 7 stars before the belt ends. Three shields protect you from asteroids.','4257641325','STARS',7],
+ ['Relay race','Fly through 8 cyan rings. They sway as they approach. Avoid the red posts.','534257632146','RINGS',8],
+ ['Last reserve','Reach the far beacon before your tank runs dry. Each green cell restores 5 seconds of fuel.','5764346532354713','FUEL',0],
+ ['Rescue line','Rescue 5 drifting escape pods. Purple shock mines pulse between pickups.','36524712356427','PODS',5],
+ ['Razor edge','Skim 5 marked asteroids without touching them. Aim for the sparkling cyan guide on the rim.','24752261463','SKIMS',5],
+ ['Ion storm','Survive the laser walls. Stay inside the moving gaps while the storm accelerates.','4576431256347531','GATES',0],
+ ['Perfect chain','Catch 7 consecutive stars. Miss one or take damage and the chain starts over.','42564236751423574','CHAIN',7],
+ ['The tyrant','Each star fires a missile. Hit the carrier 8 times while dodging its beams and mines.','32467245731456324','HITS',8]
+];
+const flightLog='og.skip.flights.1',hint=$('#hint'),classicHint=hint.innerHTML;
+const board=$('#board'),missionBtn=$('#missions'),list=$('#flightList');
+let selected=0,mission=-1,records=[],formations=[],shields,immune,quota,fuel,passed,flare,speedBase,reason;
+try{
+ const r=JSON.parse(localStorage.getItem(flightLog));
+ if(Array.isArray(r))records=r.slice(0,flights.length);
+}catch{}
+function chooseFlight(i){
+ selected=i;
+ const f=flights[i];
+ [...list.children].forEach((b,n)=>b.setAttribute('aria-pressed',i===n));
+ $('#flightName').textContent=f[0];
+ $('#brief').textContent=f[1];
+ $('#depart').textContent=records[i]?'Replay →':'Launch →'
+}
+function openMissions(){
+ if(mode==='play'||mode==='crash')return;
+ $('#summary').textContent=records.filter(Boolean).length+' / 8 cleared · Drag or use ← → to pilot.';
+ list.replaceChildren();
+ flights.forEach((f,i)=>{
+  const b=document.createElement('button'),label=document.createElement('small');
+  b.textContent=String(i+1).padStart(2,'0')+' '+f[0];
+  label.textContent=records[i]?'✓ '+records[i].toLocaleString()+' pts':'Ready';
+  if(records[i])b.className='won';
+  b.append(label);b.onclick=()=>chooseFlight(i);list.append(b)
+ });
+ chooseFlight(mission<0?selected:mission);board.showModal();
+ list.children[selected].focus({preventScroll:true})
+}
+function launch(i){
+ board.close();mission=i;play()
+}
+missionBtn.onclick=openMissions;
+$('#dismiss').onclick=()=>board.close();
+$('#endless').onclick=()=>launch(-1);
+$('#depart').onclick=()=>launch(selected);
+function finishFlight(success,why){
+ mode=success?'clear':'over';pointer=null;keys.clear();reason=why;
+ if(success){
+  bonuses+=shields*180+Math.max(0,300-int(seconds*8));
+  records[mission]=Math.max(records[mission]||0,score());
+  try{localStorage.setItem(flightLog,JSON.stringify(records))}catch{}
+  burst(player.x,Y,'#ffda52',29);fx(330,1330,.38);
+ }else fx(130,33,.35,'sawtooth');
+ menu()
+}
+function beginFlight(){
+ reason='';formations=[];shields=3;immune=quota=passed=flare=0;
+ // A high speed remix still needs room for the pilot to cross the path.
+ speedBase=limit(TUNE.startSpeed+20+mission*4,56,Math.min(160,TUNE.shipSpeed*.91));
+ fuel=9.5
+}
+const routeWidth=()=>Math.min(W-60,222,TUNE.shipSpeed*.95);
+function position(a){
+ const width=routeWidth();
+ const sway=(mission===1||mission===5||a.item==='pod')?
+  Math.min(16,width*.14)*Math.sin(2.14*seconds+a.index*1.3):0;
+ return limit(mid+(a.column-4)*width/8+sway,23,W-23)
+}
+function formation(route){
+ const column=Number(route[row]);
+ let item=['star','ring','cell','pod','skim','wall','star','star'][mission];
+ if(mission===2&&row%3!==0)item='rock';
+ if(mission===3&&row%2===1)item='mine';
+ if(mission===7&&row%3===1)item=row%2?'wall':'mine';
+ const a={column,item,index:row,y:-18,side:column<4?1:-1};
+ if(item==='skim')a.art=rockArt(12);
+ else if(!['wall','ring'].includes(item)){
+  a.rocks=[];
+  for(let k=0;k<12;k++){
+   const dx=(k%2?-1:1)*(41+int(k/2)*47+(row*13+k*7)%11);
+   if(Math.abs(dx)>W)continue;
+   const r=9+(k+row)%7;a.rocks.push({dx,r,art:rockArt(r)})
+  }
+ }
+ formations.push(a);row++
+}
+function impact(a){
+ if(a.hurt||immune>0)return;
+ a.hurt=true;immune=1.05;shields--;fx(198,55,.18,'sawtooth');
+ if(mission===6)quota=0;
+ burst(player.x,Y,'#ff653d',19);
+ if(!shields)finishFlight(false,'Your shields failed. Watch the next gap.')
+}
+function flightTick(dt){
+ const f=flights[mission],route=f[2];
+ const speed=speedBase+(mission===5?Math.min(TUNE.shipSpeed*.2,seconds*2):0);
+ immune-=dt;flare-=dt;delay-=dt;
+ if(row<route.length&&delay<=0){
+  formation(route);
+  delay=Math.max(.82,91/speed)
+ }
+ if(mission===2&&(fuel-=dt)<=0)return finishFlight(false,'Out of fuel. Catch the next green cell.');
+ for(const a of formations){
+  if(mode!=='play')return;
+  a.y+=speed*dt;
+  const dx=player.x-position(a),dy=Y-a.y,d=Math.hypot(dx,dy);
+  if(a.item==='wall'||a.item==='ring'){
+   if(Math.abs(dy)<9&&Math.abs(dx)>20)impact(a)
+  }else if(a.item==='skim'){
+   const gap=Math.hypot(dx-20*a.side,dy)-15;
+   if(gap<0)impact(a);
+   else if(gap<Math.max(7,TUNE.nearDistance))a.close=true
+  }else{
+   for(const r of a.rocks)if(Math.hypot(dx-r.dx,dy)<r.r*.9+4)impact(a);
+   if(a.item==='mine'&&Math.abs(dy)<11&&Math.abs(dx)>17&&Math.abs(dx)<38)impact(a)
+  }
+  if(mode!=='play')return;
+  if(!a.got&&!a.hurt){
+   const caught=a.item==='ring'?Math.abs(dx)<=20&&Math.abs(dy)<6:
+    a.item==='skim'?a.close&&dy< -13:['star','cell','pod'].includes(a.item)&&d<15;
+   if(caught){
+    a.got=true;quota++;
+    if(a.item==='cell')fuel=Math.min(11,fuel+5);
+    if(mission===7)flare=.29;
+    burst(player.x,Y-8,'#85faff',12);fx(640,1410,.13);
+    bonus(a.item==='skim'?TUNE.nearMissPoints:TUNE.starPoints,player.x,Y-22,'#ffda76')
+   }
+  }
+  if(!a.past&&dy< -19){
+   a.past=true;passed++;
+   if(mission===6&&!a.got)quota=0;
+   if(!a.hurt&&a.item==='wall')bonus(45,player.x,Y-19,'#afffcc')
+  }
+ }
+ formations=formations.filter(a=>a.y<H+22);
+ if(f[4]&&quota>=f[4])finishFlight(true,f[0]+' complete');
+ else if(passed===route.length)finishFlight(!f[4],f[4]?'Route ended before you reached the target.':f[0]+' complete')
+}
+function flightDraw(){
+ for(const a of formations){
+  const x=position(a),y=a.y;
+  for(const r of a.rocks||[])c.drawImage(r.art,int(x+r.dx-r.r-2),int(y-r.r-2));
+  if(a.item==='ring'||a.item==='wall'){
+   const col=a.item==='ring'?'#42f4ff':'#ff4a72';
+   for(const s of [-1,1]){
+    const p=x+s*23;
+    rect(s<0?0:p,y-2,s<0?p:W-p,5,'#aa1746');
+    rect(s<0?0:p,y-1,s<0?p:W-p,2,'#ff927f');
+    rect(p-3,y-8,6,16,col);rect(p-1,y-6,2,12,'white')
+   }
+   if(a.item==='ring'&&!a.got){
+    for(let i=0;i<28;i++)rect(x+18*Math.cos(i*full/28),y+9*Math.sin(i*full/28),2,2,col);
+    sparkle(x,y,2,'white')
+   }
+  }else if(a.item==='skim'){
+   c.drawImage(a.art,int(x+20*a.side-14),int(y-14));
+   if(!a.got){light(x,y,9,'#2fffffa5');sparkle(x,y,3,'#92ffff')}
+  }else if(a.item==='mine'){
+   for(const side of [-25,25]){
+    const p=x+side;
+    light(p,y,14+4*Math.sin(seconds*9),'#e741fc');
+    rect(p-5,y-5,10,10,'#85039e');sparkle(p,y,7,'#ff9afc')
+   }
+  }else if(!a.got){
+   if(a.item==='cell'||a.item==='pod'){
+    const col=a.item==='pod'?'#7adfff':'#6bff98';
+    light(x,y,16,col);rect(x-6,y-8,12,16,col);
+    rect(x-4,y-6,8,12,'#134363');
+    if(a.item==='pod'){
+     rect(x-2,y-5,4,4,'white');rect(x-3,y,6,5,'#ff914a');
+     rect(x-9,y+4,18,2,col)
+    }else sparkle(x,y,3,col)
+   }else if(a.item==='star')star(x,y)
+  }
+ }
+ if(mission===7){
+  const x=Math.round(mid+Math.sin(seconds*1.82)*routeWidth()*.38),y=78;
+  for(let j=-1;j<=1;j+=2){
+   rect(x+(j<0?-28:2),y-4,26,8,'#8e51c9');
+   rect(x+j*22-5,y-7,10,17,'#bb78ff');
+   rect(x+j*22-3,y+4,6,3,'#fc536c')
+  }
+  rect(x-10,y-8,20,21,'#5a318b');
+  rect(x-5,y-5,10,15,flare>0?'white':'#ff4251');
+  if(flare>0)for(let i=0;i<90;i++){
+   const t=i/90;
+   rect(player.x+(x-player.x)*t,Y+(y-Y)*t,2,3,'#95ffff')
+  }
+ }
+ if(immune>0&&int(seconds*10)%2)light(player.x,Y,25,'#68caffbc')
+}
+function flightDisplay(){
+ const f=flights[mission],top=int(52*H/canvas.clientHeight)+3;
+ rect(mid-67,top-4,134,25,'#0d0623d6');
+ const metric=mission===2?Math.ceil(fuel)+'S':(f[4]?quota:passed)+' OF '+(f[4]||f[2].length);
+ type(f[3]+' '+metric,mid,top,1,'#ffe197');
+ type('HULL '+shields+'   '+score(),mid,top+11,1,'#92f5ff');
+ rect(mid-66,top+21,132,2,'#3f2b6e');
+ rect(mid-66,top+21,int(132*passed/f[2].length),2,'#8beafe')
+}
+
 function spawn(difficulty){
   // Leave a navigable corridor through every row. Stars mark safe gaps.
   const shift=Math.min(60,delay*TUNE.shipSpeed*.6);
@@ -289,6 +532,7 @@ function spawn(difficulty){
 }
 function score(){return int(seconds*10)+bonuses}
 function play(){
+  pointer=null;keys.clear();beginFlight();
   unlock();fx(180,740,.22);
   player={x:mid,goal:mid};lane=mid;
   seconds=bonuses=row=0;delay=.3;crash=0;
@@ -304,7 +548,12 @@ function menu(){
   pause.disabled=!['play','pause'].includes(mode);
   pause.setAttribute('aria-label',mode==='pause'?'Resume':'Pause');
   $('#bars').setAttribute('d',mode==='pause'?'M6 4l13 8-13 8Z':'M8 5v14M16 5v14');
+  missionBtn.hidden=mode==='play'||mode==='crash';
   action.textContent=mode==='pause'?'▶ RESUME':'↻ PLAY AGAIN';
+  if(mission>=0){
+    hint.textContent=mode==='pause'?flights[mission][1]:reason+' · Open Missions to change route.';
+    if(mode==='clear')action.textContent='↻ REPLAY';
+  }else hint.innerHTML=classicHint;
 }
 function hit(){
   mode='crash';crash=.68;pointer=null;keys.clear();
@@ -321,6 +570,8 @@ function tick(dt){
     if(side)player.goal=limit(player.x+side*TUNE.shipSpeed*dt,10,W-10);
     const step=TUNE.shipSpeed*1.55*dt;
     player.x+=limit(player.goal-player.x,-step,step);
+    if(mission>=0)flightTick(dt);
+    else{
     delay-=dt;
     if(delay<=0){delay=(95-d*20)/speed;spawn(d)}
     for(const a of rocks){
@@ -341,6 +592,7 @@ function tick(dt){
       }
     }
     rocks=rocks.filter(a=>a.y<H+25);stars=stars.filter(a=>a.y<H+14);
+    }
   }else if(mode==='crash'&&(crash-=dt)<=0){mode='over';menu()}
   for(const p of particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.t-=dt}
   for(const p of popups){p.t-=dt;p.y-=30*dt}
@@ -357,12 +609,14 @@ function draw(dt){
     if(best)type('BEST '+best,mid,299,1,'#beaaff');
     return;
   }
+  if(mission>=0)flightDraw();
   for(const a of stars)star(a.x,a.y);
   for(const a of rocks)c.drawImage(a.art,int(a.x-a.r-2),int(a.y-a.r-2));
   if(mode==='play'||mode==='pause')ship(player.x,Y);
   for(const p of particles)rect(p.x,p.y,2,2,p.color);
   for(const p of popups)type('+'+p.n,p.x,p.y,1,p.color);
   if(mode==='play'||mode==='crash'){
+    if(mission>=0){flightDisplay();return}
     const top=canvas.clientWidth>520&&W>315?12:Math.max(22,Math.round(50*H/canvas.clientHeight)+7);
     rect(mid-47,top-4,94,35,'#0d0623af');
     type(String(score()).padStart(5,'0'),mid,top,2,'#fff');
@@ -370,6 +624,15 @@ function draw(dt){
   }else{
     rect(0,0,W,H,'#100928b9');
     const s=limit(int((W-10)/54),2,5);
+    if(mission>=0){
+      title(mode==='pause'?'PAUSED':mode==='clear'?'CLEAR':'RETRY',88,s,true);
+      type('MISSION '+(mission+1),mid,70,1,'#94f3ff');
+      type(String(score()),mid,142,3,'#fff');
+      type('BEST '+(records[mission]||0),mid,173,1,'#ffda77');
+      type(seconds.toFixed(1)+'S',mid,190,2,'#fff');
+      type(records.filter(Boolean).length+' OF 8 CLEARED',mid,212,1,'#bfffe4');
+      return
+    }
     title(mode==='pause'?'PAUSED':'GAME OVER',90,s,true);
     type(String(score()),mid,143,3,'#fff');
     type('BEST '+best,mid,173,1,'#ffda77');
@@ -380,6 +643,7 @@ function draw(dt){
 action.onclick=()=>mode==='pause'?toggle():play();
 pause.onclick=toggle;sound.onclick=mute;
 window.addEventListener('keydown',e=>{
+  if(board.open)return;
   const key=e.key.toLowerCase();
   if(e.altKey||e.metaKey||e.ctrlKey)return;
   if((key===' '||key==='enter')&&e.target.closest('button,a')&&e.target.matches(':focus-visible')&&e.target!==action)return;
@@ -388,7 +652,7 @@ window.addEventListener('keydown',e=>{
   if(key==='p'||key==='escape')toggle();
   else if(key==='m')mute();
   else if(key===' '||key==='enter'){
-    if(mode==='intro'||mode==='over')play();
+    if(mode==='intro'||mode==='over'||mode==='clear')play();
     else if(mode==='pause')toggle();
   }else keys.add(key);
 });
@@ -408,7 +672,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='pl
 let last=performance.now();
 function frame(t){
   let dt=Math.min((t-last)/1000,.05);last=t;
-  if(mode!=='pause'&&mode!=='over'){
+  if(mode!=='pause'&&mode!=='over'&&mode!=='clear'){
     clock+=dt;
     if(mode!=='intro')tick(dt);
   }else dt=0;

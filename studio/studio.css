@@ -234,3 +234,10 @@ footer a{font-size:13px}
 #source .tools button{font-size:12px}
 #source .tools small{font-size:11px}
 }
+
+#remixCount{display:block;margin:10px 0;color:#b9bec6}
+#remixes{max-height:min(41dvh,380px);overflow:auto;overscroll-behavior:contain}
+#findRemix{width:100%;font-size:16px}
+#contribute{padding:15px 18px;border:1px solid var(--line);border-radius:14px;margin-bottom:16px}
+#contribute h3{margin:0}#contribute p{overflow-wrap:anywhere}
+#contribute .links{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
